@@ -1,86 +1,19 @@
-import { type ClassValue, clsx } from "clsx"
-import { twMerge } from "tailwind-merge"
-import axios from "axios";
-import { config } from "@/config/config";
-import { useQuery } from "@tanstack/react-query";
+import { type ClassValue, clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+import { projects, notes } from '../content';
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
-}
-export async function getProjects(){
-  const response = await axios.get(`${config.BACKEND_URL}/backend/projects/getall`
-    ,{
-    // withCredentials:false,
-    headers: {
-      'Content-Type': 'application/json',
-    'ngrok-skip-browser-warning': 'true',
-  }
-  }
-);
-  
-  // Map API response to clean project objects
-  const projects = response.data.map((p:any) => ({
-    id: p.id,
-    title: p.title,
-    description: p.description,
-    link: p.link,
-    category: p.category,
-  }));
-  
-  return projects;
-}
-export async function getBlogs(){
-  const response = await axios.get(`${config.BLOG_BACKEND_URL}/blog/articles`,{
-    withCredentials:false,
-    headers: {
-    'ngrok-skip-browser-warning': 'true',
-  }
-  });
-  
-  // Map API response to clean blog objects
-  const blogs = response.data.map((b:any) => ({
-    id: b.id,
-    title: b.title,
-    
-  }));
-  
-  return blogs;
-}
-export async function getBlog(articleId: string) {
-  const response = await axios.get(`${config.BLOG_BACKEND_URL}/blog/article/${articleId}`,{
-    withCredentials:false,
-    headers: {
-    'ngrok-skip-browser-warning': 'true',
-  }
-  });
-  const b = response.data;
-  return {
-    id: b.id,
-    title: b.title,
-    content: b.content,
-  };
-}
+export function cn(...inputs: ClassValue[]) { return twMerge(clsx(inputs)); }
 
-
-export function useProjects() {
-  return useQuery({
-    queryKey: ["projects"],
-    queryFn: getProjects,
-    refetchOnWindowFocus:true,
-  });
+// Retained for older, unmounted components. These adapters have no network path.
+export async function getProjects() { return projects.map(p => ({ id:p.id,title:p.title,description:p.summary,link:p.url ?? '',category:p.type })); }
+export async function getBlogs() { return notes.map(n => ({ id:n.id,title:n.title,content:n.summary,date:'' })); }
+export async function getBlog(id:string) {
+  const note = notes.find(n=>n.id===id);
+  return note && { id:note.id,title:note.title,content:note.body.map(x=>x.join('\n')).join('\n\n') };
 }
-export function useBlogs() {
-  return useQuery({
-    queryKey: ["blogs"],
-    queryFn: getBlogs,
-    refetchOnWindowFocus:true,
-  });
-}
-export function useBlog(articleId:string) {
-  return useQuery({
-    queryKey: ["blog", articleId],
-    queryFn: () => getBlog(articleId),
-     enabled: !!articleId, // only run if articleId exists
-    refetchOnWindowFocus:true,
-  });
+export function useProjects() { return { isLoading:false, isError:false, data:projects.map(p=>({id:p.id,title:p.title,description:p.summary,link:p.url ?? '',category:p.type})) }; }
+export function useBlogs() { return { isLoading:false, isError:false, data:notes.map(n=>({id:n.id,title:n.title,content:n.summary,date:''})) }; }
+export function useBlog(id:string) {
+  const note=notes.find(n=>n.id===id);
+  return {isLoading:false,isError:false,data:note && {id:note.id,title:note.title,content:note.body.map(x=>x.join('\n')).join('\n\n')}};
 }
