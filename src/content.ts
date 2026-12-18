@@ -6,7 +6,7 @@ export type Project = {
 export const profile = {
   name: 'Deepansh Gupta', handle: 'devacius', location: 'Bengaluru, India',
   github: 'https://github.com/devacius', linkedin: 'https://www.linkedin.com/in/deepansh-gupta-1227591b9/',
-  leetcode: 'https://leetcode.com/u/00Gc6BXSSX/',
+  leetcode: 'https://leetcode.com/u/Devacius01/',
   medium: 'https://medium.com/@devaciusaboveall789456',
 };
 
