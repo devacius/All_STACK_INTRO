@@ -73,13 +73,13 @@ h1,h2,h3{font-weight:750;letter-spacing:-.055em}
 .status span{width:6px;height:6px;border-radius:50%;background:#a2ba98}
 .live-card .status span{background:var(--acid)}
 .project-card h3,.note-card h3{font-size:clamp(1.28rem,2.5vw,1.78rem);line-height:1.12;margin:18px 0 8px}
-.project-card h3 a:hover{color:var(--acid)}
+.project-card:is(:hover,:focus-visible) h3,.note-card:is(:hover,:focus-visible) h3{color:var(--acid)}
 .project-card p,.note-card p:not(.eyebrow){line-height:1.63;color:var(--sub);margin:0 0 17px}
 .card-bottom{margin-top:auto;flex-wrap:nowrap;align-items:flex-end}
 .tags{margin:0;display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0}
 .tags li{font:500 .7rem/1.1 ui-monospace,monospace;padding:6px 7px;background:#111a16;border:1px solid #3a5041;color:#c5d4c4;border-radius:5px;overflow-wrap:anywhere}
 .card-arrow{display:grid;place-items:center;flex:0 0 34px;height:34px;background:#233325;color:var(--acid);border:1px solid #415643;border-radius:6px}
-.card-arrow:hover{background:#354b31}
+.project-card:is(:hover,:focus-visible) .card-arrow{background:#354b31}
 .note-list{border-top:1px solid var(--line)}
 .note-card{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:start;border-bottom:1px solid var(--line);padding:20px 12px}
 .note-card .eyebrow{margin:0}

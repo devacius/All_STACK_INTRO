@@ -85,11 +85,11 @@ function SectionLead({label,title,to,link}: {label:string;title:string;to:string
   return <div className="section-lead"><div><p className="eyebrow">{label}</p><h2>{title}</h2></div><Link className="text-link" to={to}>{link}<ArrowRight size={16}/></Link></div>;
 }
 function ProjectCard({p,i}: {p:Project;i:number}) {
-  return <article className={`project-card ${p.type === 'Now' ? 'live-card' : ''}`}>
+  return <Link className={`project-card ${p.type === 'Now' ? 'live-card' : ''}`} to={`/projects/${p.id}`} aria-label={p.title}>
     <div className="card-meta"><span className="card-num">{String(i+1).padStart(2,'0')} / {p.type === 'Now' ? 'CURRENT' : 'BUILT'}</span><span className="status"><span/>{p.status}</span></div>
-    <h3><Link to={`/projects/${p.id}`}>{p.title}</Link></h3><p>{p.outcome}</p>
-    <div className="card-bottom"><ul className="tags">{p.tags.map(t=><li key={t}>{t}</li>)}</ul><Link className="card-arrow" aria-label={`Read about ${p.title}`} to={`/projects/${p.id}`}><ArrowUpRight size={19}/></Link></div>
-  </article>;
+    <h3>{p.title}</h3><p>{p.outcome}</p>
+    <div className="card-bottom"><ul className="tags">{p.tags.map(t=><li key={t}>{t}</li>)}</ul><span className="card-arrow" aria-hidden="true"><ArrowUpRight size={19}/></span></div>
+  </Link>;
 }
 function Work() {
   const [filter,setFilter] = useState<'All' | Project['type']>('All');
@@ -111,7 +111,7 @@ function ProjectPage() {
   </div>;
 }
 function NoteCard({n,i}: {n:typeof notes[number];i:number}) {
-  return <Link className="note-card" to={`/articles/${n.id}`}><span className="note-number">{String(i+1).padStart(2,'0')}</span><div><p className="eyebrow">{n.topic}</p><h3>{n.title}</h3><p>{n.summary}</p></div><ArrowUpRight className="note-arrow" size={21}/></Link>;
+  return <Link className="note-card" to={`/articles/${n.id}`} aria-label={n.title}><span className="note-number">{String(i+1).padStart(2,'0')}</span><div><p className="eyebrow">{n.topic}</p><h3>{n.title}</h3><p>{n.summary}</p></div><ArrowUpRight className="note-arrow" size={21} aria-hidden="true"/></Link>;
 }
 function Writing() {
   return <section className="page-block"><PageLead label="03 / WRITING" title="Engineering notes" description="Short notes on building and testing useful software."/>
