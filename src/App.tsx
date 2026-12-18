@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Code2, Github, Linkedin, Radio, Workflow } from 'lucide-react';
 import { notes, profile, projects, type Project } from './content';
+import { caseStudies, articleGuides, type Detail } from './details';
 import './portfolio.css';
 
 const Tetris = lazy(() => import('./games/tetris/Tetris'));
@@ -107,7 +108,7 @@ function ProjectPage() {
   return <div className="read-page">
     <Link className="text-link" to="/projects"><ArrowLeft size={16}/> All projects</Link>
     <PageLead label={p.status.toUpperCase()} title={p.title} description={p.summary}/>
-    <article className="read-body"><section><h2>Problem</h2><p>{p.problem}</p></section><section><h2>{p.type === 'Now' ? 'Progress & value' : 'Outcome'}</h2><p>{p.outcome}</p></section><section><h2>Engineering decisions</h2><p>{p.judgment}</p></section><ul className="tags">{p.tags.map(t=><li key={t}>{t}</li>)}</ul>{p.url && <a className="btn secondary source-link" href={p.url}>View source <ArrowUpRight size={17}/></a>}</article>
+    <DetailBody detail={caseStudies[p.id]} extra={<><ul className="tags" aria-label="Technologies and topics">{p.tags.map(t=><li key={t}>{t}</li>)}</ul>{p.url && <a className="btn secondary source-link" href={p.url}>View source on GitHub <ArrowUpRight size={17}/></a>}</>}/>
   </div>;
 }
 function NoteCard({n,i}: {n:typeof notes[number];i:number}) {
@@ -125,9 +126,36 @@ function NotePage() {
   if(!n) return <Missing to="/articles" label="Back to writing" description="This older article link isn’t in the current archive. Browse the engineering notes or visit Medium for more writing." medium/>;
   return <div className="read-page"><Link className="text-link" to="/articles"><ArrowLeft size={16}/> All notes</Link>
     <PageLead label={`ENGINEERING NOTE / ${n.topic.toUpperCase()}`} title={n.title} description={n.summary}/>
-    <article className="read-body">{n.body.map(([heading,body])=><section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}</article>
+    <DetailBody detail={articleGuides[n.id]} />
   </div>;
 }
+function Emphasis({text}: {text:string}) {
+  return <>{text.split('**').map((part,i) => i % 2 ? <strong key={i}>{part}</strong> : part)}</>;
+}
+
+function DetailBody({detail,extra}: {detail:Detail;extra?:React.ReactNode}) {
+  return <article className="detail-content">
+    <section className="detail-highlight" aria-label="At a glance">
+      <p className="eyebrow">At a glance</p>
+      <p className="detail-pull"><Emphasis text={detail.takeaway}/></p>
+      <dl className="detail-facts">{detail.facts.map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    </section>
+    <div className="detail-layout">
+      <div className="read-body detail-sections">
+        {detail.sections.map(section => <section className="detail-section" id={section.id} key={section.id}>
+          <h2>{section.title}</h2>
+          {section.paragraphs?.map(text => <p key={text}><Emphasis text={text}/></p>)}
+          {!!section.bullets?.length && <ul className="detail-bullets">{section.bullets.map(text => <li key={text}><Emphasis text={text}/></li>)}</ul>}
+          {section.example && <aside className="detail-example"><p className="eyebrow">{section.example.label}</p><p><Emphasis text={section.example.text}/></p></aside>}
+        </section>)}
+        {!!detail.references?.length && <section className="detail-section" id="further-reading"><h2>Further reading</h2><ul className="detail-bullets">{detail.references.map(([label,url]) => <li key={url}><a className="detail-reference" href={url}>{label} <ArrowUpRight size={14} aria-hidden="true"/></a></li>)}</ul></section>}
+        {extra && <div className="detail-extra">{extra}</div>}
+      </div>
+      <nav className="detail-toc" aria-label="On this page"><span className="eyebrow">On this page</span>{detail.sections.map(section => <a href={`#${section.id}`} key={section.id}>{section.title}</a>)}{!!detail.references?.length && <a href="#further-reading">Further reading</a>}</nav>
+    </div>
+  </article>;
+}
+
 function About() {
   return <section className="page-block about"><PageLead label="04 / ABOUT" title="Deepansh Gupta" description="Software engineer based in Bengaluru, working across full-stack product engineering and applied AI."/>
     <article className="read-body"><h2>What I build</h2><p>I like taking a workflow apart, finding the thing that makes it slow or unreliable, and carrying the fix through to something people can use. Recent work spans document processing, realtime voice, and ways to test agent behavior before it changes in production.</p><div className="actions"><a className="btn primary" href={profile.linkedin}><Linkedin size={17}/> LinkedIn <ArrowUpRight size={15}/></a><a className="btn secondary" href={profile.github}><Github size={17}/> GitHub <ArrowUpRight size={15}/></a></div></article>
